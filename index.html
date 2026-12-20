@@ -413,6 +413,20 @@ body.dash #setBtn:active{transform:scale(.96);background:color-mix(in srgb,var(-
 #setBtn svg{width:22px;height:22px;flex:none;color:var(--ok)}
 body.dash:not(.full) #setBtn{grid-column:2;grid-row:3;justify-self:stretch}
 body.dash.full #setBtn{grid-area:1/1;justify-self:end;align-self:start;z-index:3}
+/* First-fix screen: shown on the locked views from the moment GPS is started until the first fix arrives.
+   It names what is actually wrong (permission, no signal, slow) and offers the one button that fixes most cases:
+   a tap, which lets the browser show its location prompt (iOS only shows it in answer to a tap). */
+#gpsWait{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#gpsWait[hidden]{display:none}
+#gpsWait svg{width:64px;height:64px;fill:var(--ink)}#gpsWait .s{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round}
+#gpsWait .r1{animation:gwRing 1.6s ease-out infinite}#gpsWait .r2{animation:gwRing 1.6s ease-out .5s infinite}
+@keyframes gwRing{0%{opacity:.15}30%{opacity:1}100%{opacity:.15}}
+#gwTitle{font:700 22px/1.2 var(--ui);text-transform:uppercase;letter-spacing:.18em}
+#gwSub{font:600 15px/1.4 var(--ui);color:var(--mute);max-width:34em;white-space:pre-line}
+#gwAllow{margin-top:8px;height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--acc);color:#000;font:800 17px/1 var(--ui);text-transform:uppercase;letter-spacing:.14em}
+#gwAllow[hidden]{display:none}
+#gpsWait.bad #gwTitle{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){#gpsWait .r1,#gpsWait .r2{animation:none}}
 #toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 18px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,.35);font:800 16px/1.2 var(--ui);white-space:nowrap}
 body.dash #toast{position:absolute}
 body.dash:not(.full) #toast{top:86px;left:auto;right:14px;transform:none}
@@ -696,6 +710,12 @@ body.dash.full #menu{grid-column:1;grid-row:1;justify-self:end;width:min(470px,5
 </svg>
 <div id="mapKey" aria-label="Map key"><span><i style="background:#2f8fe6;opacity:.6"></i>Ski spot</span><span><i style="background:repeating-linear-gradient(45deg,#9aa3a8 0 4px,#ff3b3b 4px 10px)"></i>No wake</span><span><i style="background:#ff9f1a;opacity:.8"></i>Caution: traffic, short, low-risk sand</span><span><i style="background:#f2d26b"></i>Sandbank</span><span><i class="dot" style="background:#000;border:1.5px solid #fff"></i>You</span><span><i class="dot" style="background:#ff5fb4"></i>Landmark</span></div>
 <div id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="gpsWait" hidden role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5A11.5 11.5 0 0 0 14.5 21l1.8-1.8L4.8 7.7z"/><path class="s" d="M9 21.5h7"/><circle cx="10.2" cy="13.8" r="1.5"/><path class="s r1" d="M13 7.5a3.5 3.5 0 0 1 3.5 3.5"/><path class="s r2" d="M13 3.5a7.5 7.5 0 0 1 7.5 7.5"/></svg>
+  <div id="gwTitle">Searching for satellites</div>
+  <div id="gwSub">Waiting for the phone's location…</div>
+  <button id="gwAllow" hidden>Allow location</button>
+</div>
 <div id="toast" role="status" aria-live="polite" hidden><span id="toastTxt"></span><button id="undoBtn">Undo</button></div>
 <div id="bar" role="toolbar" aria-label="Speedo controls">
 <button id="barExit">Exit</button>
@@ -799,7 +819,7 @@ function onFix(p) {
     else if (sm !== null && Math.abs(k - sm) > 30 / 3.6 * U.f) { if (++spikes < 3) ms = null; else { sm = null; spikes = 0; } }
     else spikes = 0;
   }
-  acc = c.accuracy; gpsErr = '';
+  acc = c.accuracy; gpsErr = ''; gpsErrCode = 0;
   pos = here; notice(); keeper(); mapTick(true);
   lastFix = Date.now();
   fixes.push(lastFix); fixes = fixes.filter(x => lastFix - x < 10000);
@@ -817,16 +837,40 @@ function onFix(p) {
   draw(); status();
 }
 
+let gpsErrCode = 0, gpsSince = 0, gpsPerm = '';
 function onErr(e) {
+  gpsErrCode = e.code;
   gpsErr = e.code === 1 ? 'Location blocked: allow it for this site' : e.code === 2 ? 'No GPS signal' : 'GPS slow to respond';
+  if (e.code === 3 && started && !sim.on) setTimeout(rearmGps, 2000);   // a timed-out watch is re-armed: iOS sometimes needs the nudge
   status();
 }
+if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(p => { gpsPerm = p.state; p.onchange = () => { gpsPerm = p.state; status(); }; }).catch(() => {});
+// The first-fix screen. A coarse fix (cell towers, Wi-Fi) is asked for alongside the precise watch, so the map has
+// something within seconds indoors; the watch then takes over with real satellite fixes.
+function gpsWaitUI() {
+  const el = $('gpsWait'), lock = document.body.classList.contains('full') || document.body.classList.contains('port');
+  const show = lock && started && !sim.on && !lastFix;
+  el.hidden = !show; if (!show) return;
+  const secs = Math.round((Date.now() - gpsSince) / 1000);
+  let title = 'Searching for satellites', sub = `Waiting for the phone's location… ${secs} s`, bad = false, allow = gpsPerm === 'prompt' || (!gpsPerm && secs > 3 && gpsErrCode !== 1);   // no Permissions API: offer the tap anyway
+  if (gpsErrCode === 1 || gpsPerm === 'denied') { title = 'Location is blocked'; bad = true; allow = false;
+    sub = 'Allow it for this site, then come back:\niPhone: Settings → Apps → Safari → Location → Allow (and Settings → Privacy → Location Services on). Or tap "AA" in the address bar → Website Settings → Location → Allow.\nAndroid: tap the lock icon by the address → Permissions → Location → Allow.'; }
+  else if (gpsErrCode === 2) { title = 'No signal yet'; sub = `Go outside with a clear view of the sky; the first fix can take a minute. ${secs} s`; }
+  else if (secs > 20) sub = `Still waiting (${secs} s). Outdoors with a clear sky is best; the first fix of the day is the slow one. Make sure Precise Location is on for this site.`;
+  if (allow && secs > 3 && !gpsErrCode) sub = 'If the phone has not asked you yet, tap the button and allow location when it asks.';
+  $('gwTitle').textContent = title; $('gwSub').textContent = sub; $('gwAllow').hidden = !allow; el.classList.toggle('bad', bad);
+}
+$('gwAllow').onclick = () => { navigator.geolocation.getCurrentPosition(onFix, onErr, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }); rearmGps(); };
 
 // Instant on: once GPS has been allowed, every later open starts it by itself. Coming back from another app
 // re-arms the watch (iOS quietly drops it) and the first fix picks up where you left off.
 function startGps(silent) {
   if (!('geolocation' in navigator) || !window.isSecureContext) return false;
-  if (watchId === null) watchId = navigator.geolocation.watchPosition(onFix, onErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+  if (watchId === null) {
+    watchId = navigator.geolocation.watchPosition(onFix, onErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    if (!lastFix) navigator.geolocation.getCurrentPosition(onFix, () => {}, { enableHighAccuracy: false, maximumAge: 60000, timeout: 8000 });   // a quick coarse fix while the satellites are found
+  }
+  if (!gpsSince) gpsSince = Date.now();
   started = true; $('go').hidden = true; cfg.auto = true; keep('cfg', cfg);
   if (!silent) audio();
   keepAwake(); draw(); status();
@@ -902,6 +946,7 @@ function chip(name, col, text, short, level, bars) {
   const c = $(name + 'Chip'); if (c) { c.dataset.level = level || (col === 'var(--ok)' || col === 'var(--over)' ? 'good' : col === 'var(--bad)' ? 'none' : 'low'); if (bars !== undefined) c.dataset.bars = bars; }
 }
 function status() {
+  gpsWaitUI();
   const now = Date.now();
   if (sim.on) chip('gps', 'var(--over)', 'Test mode · speed from the slider', 'Test mode', 'good');
   else if (!started) chip('gps', gpsErr ? 'var(--bad)' : 'var(--idle)', gpsErr || 'GPS off', gpsErr ? 'GPS blocked' : 'GPS off', 'none');
