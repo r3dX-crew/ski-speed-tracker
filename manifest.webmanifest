@@ -1,0 +1,10 @@
+{
+  "name": "Ski speed",
+  "short_name": "Ski speed",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05121a",
+  "theme_color": "#05121a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
