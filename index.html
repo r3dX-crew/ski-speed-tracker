@@ -77,7 +77,7 @@ body.idling #gWin{opacity:0}
 #read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:5%}   /* the speed sits in the oval's middle, a touch low, with km/h tucked under its left; the guide word sits in the opening at the lower right */
 #band{font:800 calc(var(--dial)*.036)/1 var(--ui);padding:.6em 1.2em;border-radius:999px;color:#05121a;background:var(--acc);transition:background .4s;white-space:nowrap}
 :root.sun #band{color:#fff}
-#speed{font:italic 800 calc(var(--dial)*.23)/1 var(--disp);letter-spacing:-.02em;margin:.1em 0 0;transition:opacity .3s;white-space:nowrap;text-shadow:0 0 .14em color-mix(in srgb,var(--acc) 40%,transparent)}
+#speed{font:italic 800 calc(var(--dial)*.215)/1 var(--disp);letter-spacing:-.02em;margin:.1em 0 0;transition:opacity .3s;white-space:nowrap;text-shadow:0 0 .14em color-mix(in srgb,var(--acc) 40%,transparent)}
 :root.sun #speed{text-shadow:none}
 /* Odometer: each digit is a stack of glyphs; the one in use shows, the next slides up through it as the speed
    changes. Nothing here is clipped at all (no overflow, no clip-path), so no browser or typeface can cut a digit:
@@ -85,7 +85,7 @@ body.idling #gWin{opacity:0}
 #speed .slot{position:relative;display:inline-block;width:var(--dig,.6em);height:1em;vertical-align:bottom;text-align:center;transition:width .5s cubic-bezier(.22,.8,.2,1)}
 #speed .slot.empty{width:0}
 #speed .strip{position:absolute;inset:0}
-#speed .strip span{position:absolute;left:0;right:0;top:0;height:1em;line-height:1em;opacity:0;will-change:transform,opacity}
+#speed .strip span{position:absolute;left:-.5em;right:-.5em;top:-.4em;padding:.4em 0;line-height:1em;opacity:0}   /* the box is padded well past the ink on every side: Safari draws moving text as a layer and trims to its box */
 #speed .dec{font-size:.56em;color:var(--acc);margin-left:.04em;transition:color .4s}
 #speed .pt{display:inline-block;width:.3em;text-align:center}
 #speed.dashed .strip{visibility:hidden}
@@ -97,13 +97,6 @@ body.idling #gWin{opacity:0}
 #windRow{position:absolute;left:2%;top:1%;display:flex;align-items:center;gap:.4em;font:700 calc(var(--dial)*.024)/1 var(--ui);color:var(--mute);white-space:nowrap}
 #wTxt,#wArrow{opacity:.6}
 #windRow[hidden]{display:none}
-/* Ski conditions: a quiet capsule under the windsock. Four small bars, lit up to how rough the wind makes the water
-   for slalom (from skiWind), with a one-word verdict. Muted on purpose: a glance, not a notice. */
-#skiBar{position:absolute;left:2%;top:calc(1% + var(--dial)*.115);display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:700 calc(var(--dial)*.02)/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);opacity:.75;white-space:nowrap;z-index:1}
-#skiBar[hidden]{display:none}
-#skiBar .seg{width:.75em;height:.26em;border-radius:.13em;background:var(--line);transition:background .4s}
-#skiBar[data-g="0"] .seg:nth-child(-n+1),#skiBar[data-g="1"] .seg:nth-child(-n+2),#skiBar[data-g="2"] .seg:nth-child(-n+3),#skiBar[data-g="3"] .seg:nth-child(-n+4){background:var(--sc,var(--ok))}
-#skiBar span{margin-left:3px}
 #wFlag{width:calc(var(--dial)*.06);height:calc(var(--dial)*.054);color:var(--mute);overflow:visible}
 /* the cloth flaps about the pole: slow and small in light air, quick and wide in a blow */
 #wFlag .sock{transform-box:view-box;transform-origin:5px 5px;animation:sock var(--per,2s) ease-in-out infinite alternate}
@@ -204,12 +197,9 @@ div.f:first-of-type{margin-top:0;border-top:0}
 #menuBtns{display:flex;flex-wrap:wrap;gap:6px}
 #menuBody{display:flex;flex-direction:column;gap:10px}
 #menuBody .seg{margin:0}
-body.dash.full.tilt #flipBtn{display:none}
-body.full #menuTour:not([hidden]){display:block;margin-top:4px}
-#menuTour{display:none}   /* the tilt sensor turns the screen; the button is only a fallback without it */
 #tgtMini,#corner,#bar,#setBtn{display:none}
 /* ---------- Portrait speedo: phone standing up while locked. Same parts as the landscape one, stacked. ---------- */
-body.port{--floor:calc(22px + env(safe-area-inset-bottom));--water:calc(var(--dial)*.22);--fh:var(--dial)}
+body.port{--floor:calc(22px + env(safe-area-inset-bottom));--water:84px;--fh:var(--dial)}
 body.port main{max-width:none;padding:8px 12px calc(var(--water) + var(--floor));cursor:pointer;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
 body.port #brand,body.port #acts,body.port #tgt,body.port #run,body.port #hist,body.port #set,body.port #sim,body.port #menu,body.port #corner,body.port #tapHint,body.port .short,body.port .long,body.port #wakeChip,body.port #windChip{display:none}
 body.port .lockL{display:inline-block}
@@ -217,15 +207,24 @@ body.port #top{padding:0;min-height:0}
 body.port #status{position:fixed;left:auto;top:10px;right:14px;bottom:auto;transform:none;flex-direction:row;align-items:center;gap:8px;width:max-content;z-index:3}
 body.port .chip .dot{width:11px;height:11px}
 body.port #notice{margin:52px 0 0;padding:6px 12px 8px;z-index:3}
-body.port #hero{margin:auto 0;padding:0}
 body.port #windRow{position:fixed;left:16px;top:12px;right:auto;bottom:auto;transform:none;z-index:3;font-size:calc(var(--dial)*.034)}
-body.port #skiBar{position:fixed;left:16px;top:82px;z-index:3;font-size:11px}
 body.port #wFlag{width:calc(var(--dial)*.1);height:calc(var(--dial)*.09)}
 body.port #waves{position:fixed;left:0;right:0;bottom:0;width:100%;height:var(--water);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 body.port .tideT{position:fixed;bottom:10px;font-size:calc(var(--dial)*.036);z-index:1}
 body.port #tideL{left:18px}body.port #tideR{right:18px}
 body.port #temps{left:50%;font-size:calc(var(--dial)*.026)}
-body.port #tgtMini{display:block;position:fixed;left:16px;bottom:calc(var(--water) + 44px);z-index:2;font:900 48px/.9 var(--disp)}
+/* portrait: everything the landscape screen has, stacked: dial above, boat lights left and the minimap right below it */
+body.port #hero{margin:0;padding:0;position:fixed;left:0;right:0;top:128px}   /* under the notice line */
+body.port{--dial:min(calc(100vw - 24px),calc(var(--dh) - var(--water) - 128px - 240px))}   /* the dial takes what the stack below it leaves */
+body.port.v0 #boat{display:block;left:14px;top:auto;bottom:calc(var(--water) + 42px);width:min(38vw,170px)}
+body.port.v0 #map{display:block;left:auto;right:12px;top:auto;bottom:calc(var(--water) + 36px);width:40vw;height:min(250px,calc(var(--dh) - var(--water) - 128px - var(--dial) - 46px));border-radius:16px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+body.port.v0 #map .lbl:not(.lmLbl),body.port.v0 #mapN,body.port.v0 #mapScale,body.port.v0 #mapDist{display:none}
+body.port.v0 #map .lmLbl{font-size:58px;stroke-width:14px}
+body.port.v0 #map .land{display:none}body.port.v0 #map .shoreG{display:block}
+body.port.v0 #map .z:not(.nowake){stroke:var(--ink);stroke-opacity:.25;stroke-width:4}
+body.port.v0 #map .lm{r:14px;fill:var(--mute)}body.port.v0 #map .z.crucial{fill-opacity:.55}
+body.port.v0 #miniDist:not([hidden]){display:block;right:12px;width:40vw;bottom:calc(var(--water) + 12px)}
+body.port #pips{bottom:calc(var(--water) + 2px)}
 body.port #setBtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:58px;padding:0 26px 0 20px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--ink);font:800 17px/1 var(--ui);position:fixed;right:16px;top:12px;z-index:3}
 body.port.reveal #bar{display:flex;position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:8;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35);cursor:default}
 body.port.reveal #bar .sq{width:56px;height:40px;font-size:22px}
@@ -294,7 +293,7 @@ body[data-notice] main>#birds{position:absolute;z-index:-1}
 body.full #pips{display:flex;position:fixed;left:50%;bottom:calc(var(--water) + 8px);transform:translateX(-50%);gap:8px;z-index:4;opacity:0;transition:opacity .4s;pointer-events:none}
 body.full.pips #pips{opacity:1}
 #pips i{width:7px;height:7px;border-radius:50%;background:var(--mute);opacity:.35}
-body.v0 #pips i:nth-child(1),body.v1 #pips i:nth-child(2),body.v2 #pips i:nth-child(3),body.v3 #pips i:nth-child(4),body.v4 #pips i:nth-child(5){opacity:1;background:var(--ink)}
+body.v0 #pips i:nth-child(1),body.v4 #pips i:nth-child(2){opacity:1;background:var(--ink)}
 /* v4: the river map. The whole Goukou drawn from the bank outline and the zone shapes, offline, with the boat on it. */
 #map{touch-action:none;display:none;position:fixed;left:0;top:var(--mapTop,64px);width:var(--dw);height:calc(var(--dh) - var(--water) - var(--mapTop,64px) - 64px);z-index:1;pointer-events:none}
 body.port{--mapTop:112px}
@@ -357,43 +356,8 @@ main.slideL{animation:slideL .36s cubic-bezier(.2,.7,.2,1)}
 main.slideR{animation:slideR .36s cubic-bezier(.2,.7,.2,1)}
 @keyframes slideL{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes slideR{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
-body.rot main.slideL,body.rot main.slideR{animation-name:fadeIn}   /* the rotated screen keeps its own transform; just fade */
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 /* v1: words and compass. The track, needle, speed and target step aside; a marine rose takes the middle. */
-#rose{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(var(--dw) - 24px,calc(var(--dh) - var(--water) - 96px));height:auto;aspect-ratio:1;z-index:1;pointer-events:none}
-body.full.v1 #rose{display:block}
-body.full.v1 #hero{visibility:hidden}
-#rose .ring{fill:none;stroke:var(--mute);stroke-width:1.2;opacity:.55}
-#rose .tick{stroke:var(--mute);stroke-width:1.4;stroke-linecap:round;opacity:.6}
-#rose .tick.m{stroke-width:2;opacity:.75}
-#rose .tick.L{stroke-width:2.6;opacity:.95;stroke:var(--ink)}
-#rose .deg{font:700 15px var(--ui);fill:var(--mute);letter-spacing:.04em}
-#rose .card{font:900 30px var(--disp);fill:var(--ink)}
-#rose .card.n{fill:var(--north)}
-#rose .inter{font:800 16px var(--ui);fill:var(--mute)}
-#rose .star{fill:var(--mute);opacity:.12}
-#rose .star.n{fill:var(--north);opacity:.5}
-#rose .star{opacity:.14}
-#lubber{fill:var(--ink)}
-#hdgTxt{font:700 15px/1 var(--ui);fill:var(--mute);opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:.03em}
-body.full.v1 #gStatic,body.full.v1 #gProg,body.full.v1 #gDot,body.full.v1 #gWin,body.full.v1 #gTgt,
-body.full.v1 #read,body.full.v1 #guide,body.full.v1 #tgtMini,body.full.v1 #setBtn{display:none !important}
-body.full.v1 #cmp text{font-size:22px !important}
-body.full.v1 #nMain{font-size:clamp(34px,calc(var(--fh)*.13),64px)}
-body.full.v1 #nSub{font-size:clamp(16px,calc(var(--fh)*.055),26px)}
-body.full.v1 #notice{max-width:92%}
-/* v2: the coach. The call fills the middle, the speed sits small above it; no dial. */
-body.full.v2 #gauge,body.full.v2 #tgtMini,body.full.v2 #setBtn{display:none !important}
-body.full.v2 #read{inset:14% 0 58% 0 !important;justify-content:flex-end}
-body.full.v2 #speed{font-size:calc(var(--fh)*.16) !important}
-body.full.v2 #guide{top:48% !important;left:2% !important;right:2% !important;font-size:clamp(40px,calc(var(--fh)*.24),150px) !important;line-height:.95}
-body.full.v2.idling #guide::before{content:"Set a target and go";color:var(--mute);font:800 clamp(18px,calc(var(--fh)*.06),30px)/1 var(--ui);text-transform:none;letter-spacing:0}
-body.full.v2.notarget #guide::before{content:"No target set";color:var(--mute);font:800 clamp(18px,calc(var(--fh)*.06),30px)/1 var(--ui);text-transform:none;letter-spacing:0}
-/* v3: one big number. Everything else goes, bar a crucial notice. */
-body.full.v3 #gauge,body.full.v3 #guide,body.full.v3 #tgtMini,body.full.v3 #setBtn,body.full.v3 #status,body.full.v3 #windRow,body.full.v3 #skiBar,body.full.v3 .tideT,body.full.v3 #notice:not(.crucial){display:none !important}
-body.full.v3 #read{position:fixed !important;inset:0 0 var(--water) 0 !important;justify-content:center !important;padding:0 !important;z-index:2}
-body.full.v3 #speed{font-size:min(calc(var(--dw) * .42),calc((var(--dh) - var(--water)) * .72)) !important;margin:0 !important}
-body.full.v3 #unit{display:none}
 body.dash.full[data-notice] #notice{position:absolute}
 #nIcon{display:none}
 #nMain{font:900 30px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--nc)}
@@ -429,6 +393,12 @@ body.dash.full #setBtn{grid-area:1/1;justify-self:end;align-self:start;z-index:3
 #gwAllow[hidden]{display:none}
 #gpsWait.bad #gwTitle{color:var(--bad)}
 @media (prefers-reduced-motion:reduce){#gpsWait .r1,#gpsWait .r2{animation:none}}
+/* Low power: no filters, no birds, no moving water, no weave */
+:root.low #gProg,:root.low #gDot,:root.low #gStart,:root.low body.accel #gProg,:root.low body.accel #gDot,:root.low body.accel #gStart{filter:none}
+:root.low #speed,:root.low body.accel #speed{text-shadow:none}
+:root.low #birds{display:none}
+:root.low #waves .w1,:root.low #waves .w2{animation:none}
+:root.low body{background:var(--bg)}:root.low body.dash main{background:var(--bg)}
 #toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 18px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,.35);font:800 16px/1.2 var(--ui);white-space:nowrap}
 body.dash #toast{position:absolute}
 body.dash:not(.full) #toast{top:86px;left:auto;right:14px;transform:none}
@@ -456,10 +426,7 @@ body.full #setBtn{display:none !important}   /* Set speed lives on the tap bar n
 /* Landscape dashboard: the phone held sideways, or the locked view the page rotates itself */
 body.dash{overflow:hidden;--dial:min(calc(var(--dh) - 14px),calc(var(--dw)*.525))}
 body.dash main{position:fixed;top:0;left:0;max-width:none;margin:0;width:var(--dw);height:var(--dh);padding:7px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:18px;row-gap:6px;overflow:hidden}
-body.dash:not(.rot) main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(7px,env(safe-area-inset-bottom))}
-body.rot main{transform-origin:0 0;background:var(--weave),var(--bg)}
-body.rot.cw main{transform:translateX(var(--vw)) rotate(90deg);padding-left:max(14px,env(safe-area-inset-top));padding-right:max(14px,env(safe-area-inset-bottom))}
-body.rot.ccw main{transform:translateY(var(--vh)) rotate(-90deg);padding-left:max(14px,env(safe-area-inset-bottom));padding-right:max(14px,env(safe-area-inset-top))}
+body.dash main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(7px,env(safe-area-inset-bottom))}
 body.dash .long{display:none}
 body.dash .short{display:inline}
 body.dash #top{grid-column:2;grid-row:1;padding:0;gap:6px}
@@ -509,11 +476,10 @@ body.dash.full #hero{grid-column:1;grid-row:1;justify-self:center;align-self:cen
 body.dash.full #dial{width:var(--fw);height:var(--fh);aspect-ratio:auto}
 body.dash.full #read{inset:0;justify-content:center;padding:4% 0 0}
 body.dash.full #band{font-size:calc(var(--fh)*.048)}
-body.dash.full #speed{font-size:calc(var(--fh)*.25)}
+body.dash.full #speed{font-size:calc(var(--fh)*.235)}
 body.dash.full.reveal #notice{display:none}   /* the target bar takes the notice's place at the top while it is open; the dial stays clear */
 body.dash.full #unit{font-size:calc(var(--fh)*.038);margin-top:.15em}
 body.dash.full #windRow{position:fixed;left:16px;top:12px;right:auto;bottom:auto;transform:none;z-index:3;font-size:calc(var(--fh)*.042)} /* far top-left of the screen, above the status chips */
-body.dash.full #skiBar{position:fixed;left:16px;top:80px;z-index:3;font-size:clamp(9px,calc(var(--fh)*.034),11px)}
 body.dash.full #status{position:fixed;left:auto;top:10px;right:14px;bottom:auto;transform:none;flex-direction:row;align-items:center;gap:8px;padding:0;width:max-content;z-index:3} /* the two signal lights sit top centre, side by side */
 body.full[data-notice] #status{display:none}   /* they step aside while a notice is up */
 body.full #tgtMini{display:none !important}      /* the target readout lives on the tap bar now */
@@ -571,8 +537,7 @@ body.dash.full #menu{grid-column:1;grid-row:1;justify-self:end;width:min(470px,5
 <div id="acts">
 <button id="go">Start GPS</button>
 <button id="themeBtn">Sun mode</button>
-<button id="lockBtn">Lock landscape</button>
-<button id="flipBtn" hidden>Flip screen</button>
+<button id="lockBtn">Lock</button>
 <button id="simBtn" aria-pressed="false">Test speed</button>
 <button id="menuBtn" hidden aria-expanded="false" aria-controls="menu">Menu</button>
 </div>
@@ -594,7 +559,7 @@ body.dash.full #menu{grid-column:1;grid-row:1;justify-self:end;width:min(470px,5
 </g>
 </svg>
 <svg id="gauge" viewBox="-50 -50 500 500" aria-hidden="true">
-<defs><filter id="glow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="600"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="glowHot" filterUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="600"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<defs><filter id="glow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="600"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="glowHot" filterUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="600"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="gStatic"></g>
 <circle id="gStart" r="15" style="display:none"/><path id="gProg" d="M200 200"/>
 <path id="gWin" d="M200 200"/>
@@ -609,7 +574,6 @@ body.dash.full #menu{grid-column:1;grid-row:1;justify-self:end;width:min(470px,5
 </div>
 <div id="tideL" class="tideT" hidden></div><div id="tideR" class="tideT" hidden></div>
 <div id="temps" class="tideT" hidden aria-label="Water temperature"><i id="tWater">–</i></div>
-<div id="skiBar" hidden aria-label="Slalom water conditions"><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i><span id="skiTxt">Glassy</span></div>
 <div id="windRow" hidden><svg id="wFlag" viewBox="0 0 40 36" aria-hidden="true"></svg><svg id="wArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l6 9h-4v9h-4v-9H6z" fill="currentColor"/></svg><span id="wTxt"></span><span id="wTemp" hidden></span></div>
 <div id="guide"></div>
 </div>
@@ -618,7 +582,6 @@ body.dash.full #menu{grid-column:1;grid-row:1;justify-self:end;width:min(470px,5
 <section id="sim" hidden>
 <div class="simHead"><span class="simTag">Test mode</span><b id="simVal" class="num">45.0</b><small><span class="u">km/h</span> from the slider</small></div>
 <div class="simTrack"><input type="range" id="simR" min="0" max="80" step="0.1" value="45" aria-label="Simulated speed"><div id="simScale" aria-hidden="true"></div></div>
-<button id="simTour" aria-pressed="false" style="min-height:40px;padding:0 14px;font-size:14px;margin-right:6px">Demo river run</button>
 <label class="wob"><input type="checkbox" id="simWob"><span class="long">Add driver wobble</span><span class="short">Wobble</span></label>
 <p class="hint">GPS is ignored while test mode is on, and runs you record now are saved as test runs. Exit test mode before you ski.</p>
 </section>
@@ -662,30 +625,25 @@ body.dash.full #menu{grid-column:1;grid-row:1;justify-self:end;width:min(470px,5
 <label class="f"><span>Slalom up to (<span class="u">km/h</span>)</span><input id="cSlalom" type="number" inputmode="decimal" step="1" min="1"></label>
 <label class="f"><span>On-target band (± <span class="u">km/h</span>)<small>At least <span class="uTol">3</span>. The label only changes after the speed has been outside the band for 1.5 s, so a wobble never flips it.</small></span><input id="cTol" type="number" inputmode="decimal" step="0.5" min="0.5"></label>
 <label class="f"><span>Units</span><select id="cUnit"><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
-<label class="f"><span>Locked view<small>Auto follows the phone's tilt. Pick Landscape or Portrait to test the locked speedo on a laptop or without the sensor.</small></span><select id="cView"><option value="auto">Auto · by tilt</option><option value="land">Landscape</option><option value="port">Portrait</option></select></label>
 <label class="f"><span>Speed display<small>Silk and Smooth run a little behind the GPS so the numbers can glide through every reading. Quick shows changes sooner.</small></span><select id="cGlide"><option value="silk">Silk · about 2.5 s behind</option><option value="smooth">Smooth · about 2 s behind</option><option value="quick">Quick · about 1 s behind</option></select></label>
 <label class="f"><span>Compass<small>A small N on the rim of the dial, where north is relative to the bow.</small></span><input id="cCmp" type="checkbox"></label>
+<label class="f"><span>Low power<small>For a phone that runs hot in the sun: no glow, no birds, still water, and the needle drawn 15 times a second instead of 30.</small></span><input id="cLow" type="checkbox"></label>
 </details>
 <p class="note" id="offNote"></p>
 <p class="note">GPS works without mobile signal; the network is only needed to load this page. Phone GPS lags about a second behind the boat. Let the observer work this screen, not the driver.</p>
-<p class="note">Bright sun: tap Sun mode. Landscape on the boat: turn on Portrait Orientation Lock in Control Centre, tap Lock landscape, then mount the phone sideways. If the readings are upside down, tap Turn other way.</p>
+<p class="note">Bright sun: tap Sun mode. On the boat: tap Lock, then mount the phone sideways or upright; the screen follows the phone (keep the phone's own orientation lock off). Swipe to switch between the speedo and the river map.</p>
 </section>
 
 <section id="menu" hidden aria-label="Controls">
 <div class="menuHead"><b><span>Controls</span></b><button id="menuClose">Done</button></div>
 <div id="menuBtns"></div>
 <div id="menuBody"></div>
-<button id="menuTour" hidden>Simulate a river run</button>
 </section>
 
-<!-- Full-screen speedo (landscape lock only): corner readouts, tap-to-show control bar, one-time target picker -->
+<!-- Full-screen speedo (locked): corner readouts, tap-to-show control bar -->
 <div id="tgtMini" class="num"></div>
 <div id="corner"><span id="recMini"></span><span id="tapHint">Tap the screen for controls</span></div>
 <button id="setBtn" aria-label="Set speed: make the current speed the target when the skier signals perfect speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Set speed</button>
-<svg id="rose" viewBox="-250 -250 500 500" aria-label="Compass">
-<g id="roseCard"></g>
-<path id="lubber" d="M-9 -246L0 -228L9 -246Z"/>
-</svg>
 <svg id="map" aria-label="River map"><defs>
 <filter id="rough" filterUnits="userSpaceOnUse" x="-60000" y="-60000" width="120000" height="120000"><feTurbulence type="fractalNoise" baseFrequency=".0045" numOctaves="4" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .78  0 0 0 0 .62  0 0 0 0 .70  0 0 0 .45 .55" result="t"/><feBlend in="SourceGraphic" in2="t" mode="multiply" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter>
 <pattern id="stripes" patternUnits="userSpaceOnUse" width="60" height="60" patternTransform="rotate(45)"><rect width="60" height="60" fill="#ff3b3b" fill-opacity=".55"/><rect width="22" height="60" fill="#9aa3a8" fill-opacity=".85"/></pattern>
@@ -711,7 +669,7 @@ body.dash.full #menu{grid-column:1;grid-row:1;justify-self:end;width:min(470px,5
 <text class="tag" x="92" y="130" text-anchor="end">Port</text><text class="tag" x="168" y="130" text-anchor="start">Star</text><text class="tag" x="130" y="256" text-anchor="middle">Round</text>
 </svg>
 <div id="mapKey" aria-label="Map key"><span><i style="background:#2f8fe6;opacity:.6"></i>Ski spot</span><span><i style="background:repeating-linear-gradient(45deg,#9aa3a8 0 4px,#ff3b3b 4px 10px)"></i>No wake</span><span><i style="background:#ff9f1a;opacity:.8"></i>Caution: traffic, short, low-risk sand</span><span><i style="background:#f2d26b"></i>Sandbank</span><span><i class="dot" style="background:#000;border:1.5px solid #fff"></i>You</span><span><i class="dot" style="background:#ff5fb4"></i>Landmark</span></div>
-<div id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="pips" aria-hidden="true"><i></i><i></i></div>
 <div id="gpsWait" hidden role="status" aria-live="polite">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5A11.5 11.5 0 0 0 14.5 21l1.8-1.8L4.8 7.7z"/><path class="s" d="M9 21.5h7"/><circle cx="10.2" cy="13.8" r="1.5"/><path class="s r1" d="M13 7.5a3.5 3.5 0 0 1 3.5 3.5"/><path class="s r2" d="M13 3.5a7.5 7.5 0 0 1 7.5 7.5"/></svg>
   <div id="gwTitle">Searching for satellites</div>
@@ -744,7 +702,7 @@ const UNITS = {
   mph: { f: 2.23694, name: 'mph', max: 50, wot: 44, idle: 15, wake: 28, slalom: 37, target: 28, tol: 2, step: 2, dash: 12, pull: 1.5, meas: 5, minT: 6, maxT: 50, nums: [0, 10, 20, 30, 40, 50], tick: 2, major: 10 },
   kmh: { f: 3.6, name: 'km/h', max: 80, wot: 70, idle: 25, wake: 45, slalom: 59, target: 45, tol: 3, step: 5, dash: 20, pull: 2.5, meas: 8, minT: 10, maxT: 80, nums: [0, 20, 40, 60, 80], tick: 5, major: 10 }
 };
-const cfg = Object.assign({ unit: 'kmh', target: null, tol: 3, idleMax: 25, wakeMax: 45, slalomMax: 59, lockLand: false, rot: 'cw', theme: 'auto', glide: 'smooth', compass: true }, load('cfg', {}));
+const cfg = Object.assign({ unit: 'kmh', target: null, tol: 3, idleMax: 25, wakeMax: 45, slalomMax: 59, lockLand: false, theme: 'auto', lowPower: false, glide: 'smooth', compass: true }, load('cfg', {}));
 const hasTarget = () => cfg.target !== null && cfg.target !== undefined && !isNaN(cfg.target);
 const saved0 = load('cfg', null);
 if (!UNITS[cfg.unit]) cfg.unit = 'kmh';
@@ -794,7 +752,7 @@ let spikes = 0;
 let started = false, watchId = null, speed = 0, sm = null, prev = null, lastFix = 0, fixes = [], acc = null, src = 'waiting for GPS', gpsErr = '';
 let rec = null, shown = null, lastBeep = 0, actx = null, wake = null, netMs = null, armed = 0;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const sim = { on: false, base: U.target, drift: 0, wob: false, t: null, steer: false, n: 0, tour: null };
+const sim = { on: false, base: U.target, drift: 0, wob: false, t: null, steer: false, n: 0 };
 function audio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} }
 
 // ---------- GPS ----------
@@ -1084,8 +1042,15 @@ function curve(now) {
   const p0 = S[i], p1 = S[i + 1], h = p1.t - p0.t, u = (rt - p0.t) / h, u2 = u * u, u3 = u2 * u;
   return (2 * u3 - 3 * u2 + 1) * p0.v + (u3 - 2 * u2 + u) * h * slope(i) + (-2 * u3 + 3 * u2) * p1.v + (u3 - u2) * h * slope(i + 1);
 }
+// ---------- Heat: the phone gets warm from drawing, not from GPS ----------
+// Every animation loop here is held to about 30 frames a second (15 in Low power), which is plenty for a needle
+// and halves the drawing work of a 60 Hz screen. Low power also drops the glow filters, the birds and the moving
+// water, which are the costliest things on the page.
+const FRAME_MS = () => cfg.lowPower ? 62 : 30;   // ms between drawn frames
+let frameAt = 0, rollAt = 0, mapAt = 0, cmpAt = 0;
 function frame(now) {
   raf = 0;
+  if (now - frameAt < FRAME_MS()) { raf = requestAnimationFrame(frame); return; } frameAt = now;
   const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0; lastFrame = now;
   const tgt = curve(now);
   if (reduce.matches) { disp = tgt; dvel = 0; }
@@ -1120,6 +1085,7 @@ function roll(id, idx) {
 // so a steady 46.3 reads 46.5 at rest and a change rolls over like a counter rather than popping.
 function rollFrame(now) {
   rollRaf = 0;
+  if (now - rollAt < FRAME_MS()) { rollRaf = requestAnimationFrame(rollFrame); return; } rollAt = now;
   const dt = rollT ? Math.min(0.1, (now - rollT) / 1000) : 0; rollT = now;
   if (rollA === null) rollA = rollQ;
   else { const w = 14, x = rollA - rollQ, e = Math.exp(-w * dt), q = (rollV + w * x) * dt; rollA = rollQ + (x + q) * e; rollV = (rollV - w * q) * e; }
@@ -1353,7 +1319,7 @@ $('themeBtn').onclick = () => { cfg.theme = cfg.theme === 'auto' ? 'sun' : cfg.t
 // so bumps on the boat can't flip the screen.
 // In the dashboard only Exit and the target stay on screen; the other controls move into the menu
 // and go back to their own places in portrait. A marker remembers where each one came from.
-const movers = [['themeBtn', 'menuBtns'], ['simBtn', 'menuBtns'], ['flipBtn', 'menuBtns'], ['rec', 'menuBody'], ['sim', 'menuBody']]
+const movers = [['themeBtn', 'menuBtns'], ['simBtn', 'menuBtns'], ['rec', 'menuBody'], ['sim', 'menuBody']]
   .map(([id, to]) => { const el = $(id), mark = document.createComment(id); el.before(mark); return { el, mark, to }; });
 function place(dash) {
   for (const m of movers) {
@@ -1362,7 +1328,6 @@ function place(dash) {
   }
 }
 function menu(open) {
-  $('menuTour').hidden = !document.body.classList.contains('full'); $('menuTour').textContent = sim.tour ? 'Stop the river run' : 'Simulate a river run';
   $('menu').hidden = !open;
   $('menuBtn').setAttribute('aria-expanded', String(open));
   if (open) $('menuClose').focus();
@@ -1371,34 +1336,28 @@ $('menuBtn').onclick = () => menu($('menu').hidden);
 $('menuClose').onclick = () => { menu(false); $('menuBtn').focus(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').hidden) { menu(false); $('menuBtn').focus(); } });
 
+// The screen simply follows the phone: on its side it is the landscape dashboard, upright it is the portrait one.
+// No turning of the page by hand, no tilt sensor: the phone's own rotation does it (leave its orientation lock off).
 function layout() {
-  const w = innerWidth, h = innerHeight;
-  const view = cfg.lockView || 'auto';                                              // a forced view lets the lock be tested on a laptop
-  const natural = w > h && (h <= 540 || (!!cfg.lockLand && view !== 'port'));   // a wide window (laptop) locks to landscape unless Portrait is chosen
-  const port = !!cfg.lockLand && (view === 'port' || (view === 'auto' && h >= w && tiltUp));   // locked, phone standing up: a portrait speedo
-  const rot = !!cfg.lockLand && h >= w && !port && !(natural);
+  const w = innerWidth, h = innerHeight, locked = !!cfg.lockLand, land = w > h;
+  const dash = land && (h <= 540 || locked);   // a phone on its side, a short window, or a locked laptop screen
+  const port = locked && !land;                 // locked and upright: the portrait speedo
   const b = document.body.classList, s = document.documentElement.style;
   b.toggle('port', port);
-  b.toggle('dash', natural || rot);
-  b.toggle('rot', rot);
-  b.toggle('cw', rot && cfg.rot !== 'ccw');
-  b.toggle('ccw', rot && cfg.rot === 'ccw');
-  s.setProperty('--vw', w + 'px'); s.setProperty('--vh', h + 'px');
-  s.setProperty('--dw', (rot ? h : w) + 'px'); s.setProperty('--dh', (rot ? w : h) + 'px');
-  const dash = natural || rot;
-  $('lockBtn').textContent = dash ? (cfg.lockLand ? 'Exit' : 'Lock') : (cfg.lockLand ? 'Unlock' : 'Lock landscape');
-  $('lockBtn').setAttribute('aria-label', cfg.lockLand ? 'Exit landscape lock' : 'Lock landscape');
-  $('flipBtn').hidden = !rot;
+  b.toggle('dash', dash);
+  s.setProperty('--dw', w + 'px'); s.setProperty('--dh', h + 'px');
+  $('lockBtn').textContent = dash ? (locked ? 'Exit' : 'Lock') : (locked ? 'Unlock' : 'Lock');
+  $('lockBtn').setAttribute('aria-label', locked ? 'Exit the locked speedo' : 'Lock the speedo');
   place(dash);
   $('menuBtn').hidden = !dash;
   if (!dash) { menu(false); chart(shown); }
   // Locked landscape = full-screen speedo, after asking once for the target.
-  const full = (dash && !!cfg.lockLand) || port;
+  const full = (dash && locked) || port;
   b.toggle('full', full);
-  setGeo(full && !port);   // portrait keeps the round 270° dial
+  setGeo(full && !port);
   if (port) { place(false); menu(false); }
   if (!full) reveal(false);
-  if (full && !document.body.classList.contains('v' + view)) setView(cfg.view || 0);
+  if (full && !document.body.classList.contains('v' + view)) setView(VIEWS.includes(cfg.view) ? cfg.view : 0);
   if (full && (view === 4 || view === 0) && mapBox) requestAnimationFrame(() => { mapFit(); mapTick(); });
   requestAnimationFrame(birdsAvoid);
 }
@@ -1421,11 +1380,13 @@ let hideT = null, hintT = null;
 
 
 // Tap the speedo to show the control bar; it hides itself after 6 s without a touch.
-// ---------- Four locked views: swipe sideways to slide between them ----------
+// ---------- Two locked views: swipe sideways to slide between them ----------
 let view = 0, pipT = null;
+// Two locked views: the speedo (0) and the river map (4); swipe or arrow keys go between them
+const VIEWS = [0, 4];
 function setView(n, dir) {
   const b = document.body.classList, m = document.querySelector('main');
-  view = (n + 5) % 5; cfg.view = view; keep('cfg', cfg);
+  view = VIEWS.includes(n) ? n : VIEWS[(VIEWS.indexOf(view) + (dir || 1) + VIEWS.length) % VIEWS.length]; cfg.view = view; keep('cfg', cfg);
   for (let i = 0; i < 5; i++) b.toggle('v' + i, i === view);
   if (view === 4 || view === 0) { if (!mapBox) buildMap(); requestAnimationFrame(() => { mapFit(); mapTick(); }); }
   if (dir) { m.classList.remove('slideL', 'slideR'); void m.offsetWidth; m.classList.add(dir > 0 ? 'slideL' : 'slideR'); }
@@ -1438,12 +1399,11 @@ function setView(n, dir) {
   main.addEventListener('touchend', e => {
     if (!swiping) return; swiping = false;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, b = document.body.classList;
-    // on the rotated screen "across" is the phone's long axis
-    const across = b.contains('rot') ? (b.contains('cw') ? dy : -dy) : dx, along = b.contains('rot') ? dx : dy;
-    if (Math.abs(across) > 60 && Math.abs(along) < 50 && Date.now() - st < 700) { setView(view + (across < 0 ? 1 : -1), across < 0 ? 1 : -1); e.preventDefault(); }
+    const across = dx, along = dy;
+    if (Math.abs(across) > 60 && Math.abs(along) < 50 && Date.now() - st < 700) { setView(-1, across < 0 ? 1 : -1); e.preventDefault(); }
   });
   // a laptop: arrow keys do the same
-  addEventListener('keydown', e => { if (!document.body.classList.contains('full')) return; if (e.key === 'ArrowRight') setView(view + 1, 1); else if (e.key === 'ArrowLeft') setView(view - 1, -1); });
+  addEventListener('keydown', e => { if (!document.body.classList.contains('full')) return; if (e.key === 'ArrowRight') setView(-1, 1); else if (e.key === 'ArrowLeft') setView(-1, -1); });
 }
 function reveal(on) {
   document.body.classList.toggle('reveal', on);
@@ -1492,54 +1452,46 @@ $('barMenu').onclick = () => { reveal(false); menu(true); };
 $('barSet').onclick = () => { $('setBtn').click(); reveal(false); };
 $('boat').addEventListener('click', e => { e.stopPropagation(); $('boat').classList.toggle('off'); cfg.lightsOff = $('boat').classList.contains('off'); keep('cfg', cfg); });
 if (cfg.lightsOff) $('boat').classList.add('off');
-addEventListener('resize', layout);
-addEventListener('orientationchange', () => setTimeout(layout, 200));
-// Which way round the phone is held, from its tilt sensor: the locked screen turns to match by itself.
-// gamma is the left-right tilt: about +90 when the phone's right side is down, about -90 when its left side is.
-let tiltOn = false;
-let tiltUp = false;   // phone held upright: the locked speedo stands in portrait
+// iOS reports the new size in stages after a rotation; laying out again at 150 and 500 ms catches the final one,
+// so the screen never sits half-drawn.
+const relayout = () => { layout(); setTimeout(layout, 150); setTimeout(layout, 500); };
+addEventListener('resize', relayout);
+addEventListener('orientationchange', relayout);
+if (window.visualViewport) visualViewport.addEventListener('resize', relayout);
+if (screen.orientation) screen.orientation.addEventListener('change', relayout);
 // The phone's own compass (magnetometer): iOS gives webkitCompassHeading, Android an absolute alpha. It is the
-// direction the top of the phone points, so the screen's turn is added to make it the bow. Far steadier than the
-// GPS course, and it works at rest; the GPS course remains the fallback.
-let magHdg = null, magAt = 0;
+// direction the top of the phone points, so the screen's rotation is added to make it the bow. Far steadier than
+// the GPS course, and it works at rest; the GPS course remains the fallback.
+let magOn = false, magHdg = null, magAt = 0;
 const cmpHdg = () => (magAt && Date.now() - magAt < 3000) ? magHdg : hdg;
-function tilt(e) {
+const screenTurn = () => { const a = screen.orientation ? screen.orientation.angle : (window.orientation || 0); return a === 270 ? -90 : a; };
+function onMag(e) {
   let mh = null;
   if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) mh = e.webkitCompassHeading;
   else if (e.absolute && typeof e.alpha === 'number') mh = (360 - e.alpha) % 360;
-  if (mh !== null) {
-    const b = document.body.classList, turn = b.contains('rot') ? (b.contains('cw') ? 90 : -90) : 0;   // phone on its side: its top is off the bow by a quarter turn
-    magHdg = ((mh + turn) % 360 + 360) % 360; magAt = Date.now(); keeper();
-  }
-  if (e.gamma === null || e.gamma === undefined) return;
-  const want = e.gamma > 35 ? 'cw' : e.gamma < -35 ? 'ccw' : null;   // near flat: keep what we have
-  const up = Math.abs(e.gamma) < 25 && Math.abs(e.beta || 0) > 40;      // on its side it is landscape, standing up it is portrait
-  let changed = false;
-  if (want && want !== cfg.rot) { cfg.rot = want; keep('cfg', cfg); changed = true; }
-  if (up !== tiltUp && (up || want)) { tiltUp = up; changed = true; }   // leave portrait only once it is clearly on its side
-  if (changed) layout();
+  if (mh === null) return;
+  magHdg = ((mh + screenTurn()) % 360 + 360) % 360; magAt = Date.now(); keeper();
 }
-function watchTilt() {
-  if (tiltOn) return;
-  const go = () => { tiltOn = true; document.body.classList.add('tilt'); addEventListener('deviceorientation', tilt); };
+function watchCompass() {
+  if (magOn) return;
+  const go = () => { magOn = true; addEventListener('deviceorientation', onMag); };
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') go(); }).catch(() => {});
     else go();
   } catch (e) {}
 }
-addEventListener('pointerdown', () => watchTilt(), { passive: true });   // the first touch arms the tilt and compass sensors (iOS needs a touch to ask)
+addEventListener('pointerdown', () => watchCompass(), { passive: true });   // the first touch arms the compass (iOS needs a touch to ask)
 $('lockBtn').onclick = () => {
   cfg.lockLand = !cfg.lockLand; keep('cfg', cfg);
-  if (cfg.lockLand) watchTilt();
+  if (cfg.lockLand) watchCompass();
   // Locking means you're getting ready to ski, so start GPS too: one less button on the dashboard.
   if (cfg.lockLand && !started && !sim.on) $('go').click();
   layout();
 };
-$('flipBtn').onclick = () => { cfg.rot = cfg.rot === 'ccw' ? 'cw' : 'ccw'; keep('cfg', cfg); layout(); };
 
 // ---------- Target and settings ----------
 const F = { cIdle: 'idleMax', cWake: 'wakeMax', cSlalom: 'slalomMax', cTol: 'tol' };
-function sync() { for (const [id, k] of Object.entries(F)) $(id).value = cfg[k]; $('cCmp').checked = cfg.compass !== false; $('cGlide').value = GLIDE[cfg.glide] ? cfg.glide : 'smooth'; $('cView').value = cfg.lockView || 'auto'; $('cUnit').value = cfg.unit;
+function sync() { for (const [id, k] of Object.entries(F)) $(id).value = cfg[k]; $('cCmp').checked = cfg.compass !== false; $('cLow').checked = !!cfg.lowPower; $('cGlide').value = GLIDE[cfg.glide] ? cfg.glide : 'smooth'; $('cUnit').value = cfg.unit;
   document.querySelectorAll('.u').forEach(e => e.textContent = U.name); document.querySelectorAll('.uTol').forEach(e => e.textContent = U.tol);
   for (const id of ['minus', 'barMinus']) $(id).textContent = '−' + STEP; for (const id of ['plus', 'barPlus']) $(id).textContent = '+' + STEP;
 }
@@ -1557,12 +1509,12 @@ for (const [id, k] of Object.entries(F)) {
   });
 }
 $('cCmp').onchange = e => { cfg.compass = e.target.checked; save(); keeper(); };
+$('cLow').onchange = e => { cfg.lowPower = e.target.checked; save(); document.documentElement.classList.toggle('low', !!cfg.lowPower); };
 // Steps land on round numbers: 2 mph (5 km/h), so 29 goes up to 30 or down to 28.
 const seedTarget = () => Math.min(U.maxT, Math.max(U.minT, speed >= U.dash ? Math.round(speed / STEP) * STEP : U.target));
 $('minus').onclick = () => { cfg.target = hasTarget() ? Math.max(U.minT, Math.ceil(cfg.target / STEP - 1e-9) * STEP - STEP) : seedTarget(); save(); };
 $('plus').onclick = () => { cfg.target = hasTarget() ? Math.min(U.maxT, Math.floor(cfg.target / STEP + 1e-9) * STEP + STEP) : seedTarget(); save(); };
 $('cGlide').onchange = e => { cfg.glide = e.target.value; save(); };
-$('cView').onchange = e => { cfg.lockView = e.target.value; save(); layout(); };
 $('cUnit').onchange = e => { cfg.keepMph = e.target.value === 'mph'; convertUnits(e.target.value); samples = []; recent = []; shownVal = null; save(); list(); if (shown) showStats(shown); sim.base = Math.min(SCALE_MAX, Math.round(sim.base * 10) / 10); $('simR').value = sim.base; $('simVal').textContent = f1(sim.base); toast(`Units: ${U.name}`); };
 
 // ---------- Tide, wind and the predicted current (Open-Meteo, free, cached on the phone) ----------
@@ -1689,10 +1641,9 @@ function tempsUI() {
 }
 function windRow() {
   waveTide(); tempsUI();
-  const wn = wind(), row = $('windRow'), bar = $('skiBar');
-  if (!wn) { row.hidden = true; bar.hidden = true; return; }
+  const wn = wind(), row = $('windRow');
+  if (!wn) { row.hidden = true; return; }
   row.hidden = false;
-  { const sw = skiWind(wn); bar.hidden = false; bar.dataset.g = sw.g; bar.style.setProperty('--sc', sw.col); $('skiTxt').textContent = sw.label; bar.title = sw.sub; }
   const kmh = wn.s * 3.6 / U.f, st = flagStage(kmh);
   if (st !== flagShown) {
     flagShown = st; const [root, tip, per, amp] = FLAGS[st];
@@ -1728,78 +1679,7 @@ function idleNotice() {
 // Wobble adds a slow random drift of up to ±2.5 km/h, like a driver who can't hold the speed.
 let simPush = 0;
 const simSpeed = () => Math.max(0, sim.base + (sim.wob ? sim.drift : 0));
-// Demo river run: the boat leaves the jetty and drives the whole river to the top, following the middle of the
-// water, with a driver who idles through the no-wake water, opens up on the ski slopes, eases off for the
-// sandbanks and slows before each bend. One GPS fix a second, played four times faster than life, so the notice
-// board, the map, the keeper arrow and the minimap can all be watched from the couch.
-const TOUR_X = 8;   // seconds of boat per second of demo: the whole river in about seven minutes
-function riverLine() {   // the middle of the river from the mouth to the head, from the two banks of the outline
-  const ring = RIVER.map(([a, b]) => toXY(a, b)), M = toXY(MOUTH.lat, MOUTH.lon), n = ring.length;
-  let mi = 0, hi = 0;
-  ring.forEach((q, i) => { const d = Math.hypot(q[0] - M[0], q[1] - M[1]); if (d < Math.hypot(ring[mi][0] - M[0], ring[mi][1] - M[1])) mi = i; if (d > Math.hypot(ring[hi][0] - M[0], ring[hi][1] - M[1])) hi = i; });
-  const side = (from, to) => { const a = []; for (let i = from; ; i = (i + 1) % n) { a.push(ring[i]); if (i === to) break; } return a; };
-  const A = side(mi, hi), B = side(hi, mi).reverse();   // both banks, mouth to head
-  const along = a => { const L = [0]; for (let i = 1; i < a.length; i++) L.push(L[i - 1] + Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1])); return L; };
-  const at = (a, L, f) => { const t = f * L[L.length - 1]; let i = 1; while (i < L.length - 1 && L[i] < t) i++; const u = (t - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [a[i - 1][0] + (a[i][0] - a[i - 1][0]) * u, a[i - 1][1] + (a[i][1] - a[i - 1][1]) * u]; };
-  const LA = along(A), LB = along(B), N = 600, NB = 1500, mid = [], Bs = [];
-  for (let k = 0; k <= NB; k++) Bs.push(at(B, LB, k / NB));
-  // each point of one bank pairs with the nearest point of the other (looked for only a little ahead or behind, so a
-  // bend can't pair across itself), and the water's middle is halfway between the two
-  for (let k = 0; k <= N; k++) {
-    const p = at(A, LA, k / N); let best = null, bd = Infinity;
-    for (let j = Math.max(0, Math.round((k / N - 0.08) * NB)); j <= Math.min(NB, Math.round((k / N + 0.08) * NB)); j++) { const d = Math.hypot(Bs[j][0] - p[0], Bs[j][1] - p[1]); if (d < bd) { bd = d; best = Bs[j]; } }
-    mid.push([(p[0] + best[0]) / 2, (p[1] + best[1]) / 2]);
-  }
-  for (let r = 0; r < 3; r++) for (let k = 1; k < N; k++) mid[k] = [(mid[k - 1][0] + 2 * mid[k][0] + mid[k + 1][0]) / 4, (mid[k - 1][1] + 2 * mid[k][1] + mid[k + 1][1]) / 4];
-  return mid;
-}
-function tourPoints() {
-  const line = riverLine(), J = toXY(JETTY.lat, JETTY.lon);
-  let j0 = 0; line.forEach((q, i) => { if (Math.hypot(q[0] - J[0], q[1] - J[1]) < Math.hypot(line[j0][0] - J[0], line[j0][1] - J[1])) j0 = i; });
-  const path = line.slice(j0);   // from the jetty to the head of the river
-  const L = [0]; for (let i = 1; i < path.length; i++) L.push(L[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
-  const total = L[L.length - 1];
-  const posAt = d => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; const u = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * u, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * u]; };
-  const zoneAt = xy => { let best = null; for (const z of ZONES) if (inside(xy, z.xy) && (!best || RANK[z.l] > RANK[best.l])) best = z; return best; };
-  // the driver reads the water a boat's width either side of the middle too, so a slope along one bank still counts
-  const zoneNear = d => { const b = posAt(d), z = zoneAt(b); if (z) return z;
-    for (const q of ZONES) if (q.l === 'info' && q.k !== 'launch' && q.xy.some(v => Math.hypot(v[0] - b[0], v[1] - b[1]) < 120)) return q;   // a slope drawn along one bank
-    return null; };
-  // what the driver wants here: idle in no-wake water and over sand, slalom speed on a slope, cruising elsewhere,
-  // and a look ahead so the boat is already slowing when a slower stretch or a bend arrives
-  const want = d => { const z = zoneNear(d); if (!z || z.k === 'launch') return 32; if (z.l === 'crucial') return 9; if (z.n === 'No wake') return 7; if (z.l === 'caution') return 24; return 46; };
-  const bend = d => { const a = posAt(Math.max(0, d - 60)), b = posAt(d), c = posAt(Math.min(total, d + 60)); const h1 = Math.atan2(b[1] - a[1], b[0] - a[0]), h2 = Math.atan2(c[1] - b[1], c[0] - b[0]); return Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))) * 180 / Math.PI; };
-  const pts = []; let d = 0, v = 0, lastZone = null, seen = new Set();
-  const toLL = ([x, y]) => ({ lat: y / MPD - 34.33, lon: x / (MPD * cosLat) + 21.37 });
-  while (d < total && pts.length < 3600) {
-    let target = Math.min(want(d), want(Math.min(total, d + 80)), want(Math.min(total, d + 160)));
-    if (bend(Math.min(total, d + 70)) > 35) target = Math.min(target, 30);   // a bend ahead: off the throttle a touch
-    v += Math.max(-4, Math.min(2.5, target - v));   // 2.5 km/h a second up, 4 down: a gentle hand
-    v = Math.max(5, v);
-    const xy = posAt(d), here = toLL(xy), z = zoneNear(d); let label = d === 0 ? 'Leaving the jetty' : '';
-    if ((z && z.n) !== (lastZone && lastZone.n) && z && d) label = z.l === 'info' && z.k !== 'launch' ? `"${z.n}" · ${z.t}` : `${z.n} · ${z.t}`;
-    lastZone = z;
-    for (const l of LANDMARKS) if (!seen.has(l.n) && hav(here, l) < 70) { seen.add(l.n); if (!label) label = `Passing ${l.n}`; }
-    pts.push({ lat: here.lat, lon: here.lon, v: +v.toFixed(1), label });
-    d += v / 3.6;
-  }
-  pts.push({ lat: pts[pts.length - 1].lat, lon: pts[pts.length - 1].lon, v: 5, label: 'Top of the river: turn for home' });
-  return pts;
-}
-function tourStep() {
-  const t = sim.tour; let p;
-  for (let k = 0; k < TOUR_X; k++) { p = t.pts[t.i++]; if (!p || p.label) break; }   // skip ahead unless a stretch starts
-  if (!p) { $('simTour').click(); toast('Demo river run finished'); return; }
-  if (p.label) toast(p.label);
-  const here = { lat: p.lat, lon: p.lon };
-  if (hPt && hav(hPt, here) >= 2) hdg = brg(hPt, here);
-  hPt = here;
-  sim.base = p.v; $('simR').value = p.v; $('simVal').textContent = f1(p.v);
-  pos = here; lastFix = Date.now(); started = true; acc = 4 + Math.random() * 6; mapTick(true);
-  notice(); keeper();
-}
 function simTick() {
-  if (sim.tour) tourStep();
   // steering demo: the boat snakes gently either side of its line so the keeper arrow has something to show
   if (sim.wob) sim.drift = Math.max(-2.5, Math.min(2.5, sim.drift * 0.85 + (Math.random() - 0.5) * 1.2)) ;
   speed = simSpeed();
@@ -1822,7 +1702,7 @@ function setSim(on) {
   $('go').hidden = started || on;
   clearInterval(sim.t); sim.t = null;
   if (on) { sampleWx(); audio(); sim.drift = 0; speed = simSpeed(); pushSample(speed); sim.t = setInterval(simTick, 1000); }
-  else { if (sim.tour) $('simTour').click(); if (wx && wx.sample) wx = null; speed = 0; sm = null; spikes = 0; pushSample(0); }
+  else { if (wx && wx.sample) wx = null; speed = 0; sm = null; spikes = 0; pushSample(0); }
   $('simVal').textContent = f1(sim.base);
   draw(); status();
 }
@@ -1833,15 +1713,6 @@ $('simR').addEventListener('input', () => {
   speed = simSpeed(); draw();
   if (performance.now() - simPush > 250) { simPush = performance.now(); pushSample(speed); }
 });
-$('simTour').onclick = () => {
-  sim.tour = sim.tour ? null : { pts: tourPoints(), i: 0 };
-  $('simTour').setAttribute('aria-pressed', String(!!sim.tour));
-  if (sim.tour) { menu(false); tourStep(); }
-  else { pos = null; hdg = null; zoneKey = ''; $('notice').hidden = true; document.body.classList.remove('alert'); delete document.body.dataset.notice; }
-  draw(); status();
-};
-// From the lock menu: turns test mode on if needed and runs the demo river run, to review the map and the notices
-$('menuTour').onclick = () => { if (!sim.on) setSim(true); if (!sim.tour) $('simTour').click(); else { $('simTour').click(); } menu(false); };
 $('simWob').onchange = e => { sim.wob = e.target.checked; sim.drift = 0; speed = simSpeed(); pushSample(speed); draw(); };
 
 // ---------- Offline mode ----------
@@ -1952,6 +1823,7 @@ let mapRot = 0, mapBox = null, mapGoal = null, mapNow = null, mapRaf = 0, mapT =
 function mapEase(now) {
   mapRaf = 0;
   if (!mapGoal || !mapNow) return;
+  if (now - mapAt < FRAME_MS()) { mapRaf = requestAnimationFrame(mapEase); return; } mapAt = now;
   const dt = mapT ? Math.min(0.1, (now - mapT) / 1000) : 0; mapT = now || 0;
   const e = 1 - Math.exp(-dt * 2.2);
   mapNow = [mapNow[0] + (mapGoal[0] - mapNow[0]) * e, mapNow[1] + (mapGoal[1] - mapNow[1]) * e];
@@ -2032,7 +1904,7 @@ function markSize(k) {
 }
 const JETTY = (() => { const z = ZONES.find(q => q.k === 'launch'); if (!z) return MOUTH; return { lat: z.p.reduce((a, q) => a + q[0], 0) / z.p.length, lon: z.p.reduce((a, q) => a + q[1], 0) / z.p.length }; })();
 function mapTick(fix) {   // fix: a real GPS fix just arrived
-  const bl = document.body.classList; if (!mapBox || !(bl.contains('v4') || (bl.contains('v0') && bl.contains('dash')))) return;
+  const bl = document.body.classList; if (!mapBox || !(bl.contains('v4') || (bl.contains('v0') && bl.contains('full')))) return;
   const boat = $('mapBoat'), dist = $('mapDist');
   if (!pos) { boat.style.display = 'none'; dist.textContent = $('miniDist').textContent = 'Waiting for GPS'; $('miniDist').hidden = false; return; }
   const c = Math.cos(mapRot), s = Math.sin(mapRot), [x, y] = toXY(pos.lat, pos.lon), px = x * c - y * s, py = -(x * s + y * c);
@@ -2060,8 +1932,8 @@ function mapTick(fix) {   // fix: a real GPS fix just arrived
   const up = e => {
     // a quick sideways flick with one finger still slides to the next view; a slow drag pans
     if (down && touches.size === 1 && Date.now() - down[2] < 320) { const b = document.body.classList, dx = e.clientX - down[0], dy = e.clientY - down[1];
-      const across = b.contains('rot') ? (b.contains('cw') ? dy : -dy) : dx, along = b.contains('rot') ? dx : dy;
-      if (Math.abs(across) > 110 && Math.abs(along) < 60) setView(view + (across < 0 ? 1 : -1), across < 0 ? 1 : -1); }
+      const across = dx, along = dy;
+      if (Math.abs(across) > 110 && Math.abs(along) < 60) setView(-1, across < 0 ? 1 : -1); }
     touches.delete(e.pointerId); lastD = 0; lastMid = null; down = null;
   };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
@@ -2094,24 +1966,9 @@ let cmpA = null, cmpV = 0, cmpT = 0, cmpRaf = 0, cmpShown = false;
 const CARD = [['N', 0], ['E', 90], ['S', 180], ['W', 270]];
 $('cmp').innerHTML = CARD.map(([c]) => `<g data-c="${c}" style="display:none"><line x1="0" y1="-6" x2="0" y2="6" style="stroke:var(${c === 'N' ? '--north' : '--mute'});stroke-width:${c === 'N' ? 2.5 : 1.6};stroke-linecap:round"/><text text-anchor="middle" dominant-baseline="middle" style="fill:var(${c === 'N' ? '--north' : '--mute'});font:${c === 'N' ? 900 : 700} ${c === 'N' ? 16 : 13}px var(--ui)">${c}</text></g>`).join('');
 const cmpEls = [...$('cmp').children];
-// The marine rose: a graduated ring, 5° ticks, degree figures every 30°, cardinal and intercardinal points, an 8-point star
-{
-  const P = (r, a) => { const t = (a - 90) * Math.PI / 180; return [(r * Math.cos(t)).toFixed(1), (r * Math.sin(t)).toFixed(1)]; };
-  let h = '<circle class="ring" r="230"/><circle class="ring" r="196"/>';
-  for (let a = 0; a < 360; a += 5) {
-    const big = a % 90 === 0, mid = a % 30 === 0, ten = a % 10 === 0, [x1, y1] = P(230, a), [x2, y2] = P(big ? 196 : mid ? 204 : ten ? 212 : 220, a);
-    h += `<line class="tick${big ? ' L' : mid ? ' m' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-    if (mid && !big) { const [x, y] = P(176, a); h += `<text class="deg" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${a} ${x} ${y})">${String(a).padStart(3, '0')}</text>`; }
-  }
-  // an eight-point star, north in colour
-  for (let i = 0; i < 8; i++) { const a = i * 45, R = i % 2 ? 60 : 120, [tx, ty] = P(R, a), [lx, ly] = P(20, a - 22.5), [rx, ry] = P(20, a + 22.5); h += `<path class="star${a === 0 ? ' n' : ''}" d="M0 0L${lx} ${ly}L${tx} ${ty}L${rx} ${ry}Z"/>`; }
-  for (const [c, a] of [['N', 0], ['E', 90], ['S', 180], ['W', 270]]) { const [x, y] = P(168, a); h += `<text class="card${c === 'N' ? ' n' : ''}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${a} ${x} ${y})">${c}</text>`; }
-  for (const [c, a] of [['NE', 45], ['SE', 135], ['SW', 225], ['NW', 315]]) { const [x, y] = P(150, a); h += `<text class="inter" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${a} ${x} ${y})">${c}</text>`; }
-  h += `<text id="hdgTxt" x="10" y="-78" dominant-baseline="middle">---°</text>`;   // beside the north needle
-  $('roseCard').innerHTML = h;
-}
 function compassTick(now) {
   cmpRaf = 0;
+  if (now - cmpAt < FRAME_MS()) { cmpRaf = requestAnimationFrame(compassTick); return; } cmpAt = now;
   const g = $('cmp');
   if (cfg.compass === false) { if (cmpShown) { g.style.display = 'none'; cmpShown = false; } cmpA = null; return; }
   // the card rotates as one: cmpA is north relative to the bow (-180..180); E, S and W hang off it
@@ -2124,8 +1981,6 @@ function compassTick(now) {
     x = (x + q) * e; cmpV = (cmpV - w * q) * e; cmpA = want + x;
   }
   if (!cmpShown) { g.style.display = ''; cmpShown = true; }
-  $('roseCard').setAttribute('transform', `rotate(${cmpA.toFixed(2)})`);
-  $('hdgTxt').textContent = ch === null ? '---°' : String(Math.round((ch % 360 + 360) % 360) % 360).padStart(3, '0') + '°';
   const r = 212;
   cmpEls.forEach((el, i) => {
     const rel = ((cmpA + CARD[i][1]) % 360 + 540) % 360 - 180;          // this point of the compass, relative to the bow
@@ -2143,6 +1998,7 @@ function keeper() { if (!cmpRaf) { cmpT = 0; cmpRaf = requestAnimationFrame(comp
 
 // ---------- Start ----------
 fitDigits(); sync(); theme(); buildGauge(); list(); layout(); draw(); status(); offNote(); keeper();
+document.documentElement.classList.toggle('low', !!cfg.lowPower);
 if (cfg.auto && !sim.on) startGps(true);
 if (document.fonts) { document.fonts.ready.then(fitDigits); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', fitDigits); }
 if (document.readyState === 'complete') saveOffline(); else addEventListener('load', saveOffline);

@@ -25,11 +25,15 @@ A GPS boat speedometer for water-skiing on the Goukou river at Stilbaai. Plain H
    git push -u origin main
    ```
 3. On vercel.com: Add New → Project → import the repository. Framework preset: **Other**. Leave the build command and output directory empty (the root is served as-is). Deploy.
-4. Open the `https://....vercel.app` address on the phone, allow Location, and use the browser's "Add to Home Screen". GPS and the tilt/compass sensors require HTTPS, which Vercel provides.
+4. Open the `https://....vercel.app` address on the phone, allow Location, and use the browser's "Add to Home Screen". GPS and the compass need HTTPS, which Vercel provides. Keep the phone's own orientation lock off: the app follows the phone, sideways or upright.
 
 Every push to `main` redeploys automatically.
 
 ## Notes
+
+- Two locked views: the speedo and the river map. Swipe sideways (or use the arrow keys on a laptop) to switch.
+- Settings → Low power turns off the glow, birds and moving water and halves the drawing rate, for a phone that runs hot in the sun.
+- Adding `?test=1` to the address shows a speed slider in place of GPS, for checking the dial indoors. It is not linked from the app.
 
 - Tide, wind, and water and air temperature come from Open-Meteo in the browser; no keys needed.
 - Settings (units, target speed, bands, locked view) are kept in the phone's local storage only.
