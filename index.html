@@ -77,17 +77,19 @@ body.idling #gWin{opacity:0}
 #read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:5%}   /* the speed sits in the oval's middle, a touch low, with km/h tucked under its left; the guide word sits in the opening at the lower right */
 #band{font:800 calc(var(--dial)*.036)/1 var(--ui);padding:.6em 1.2em;border-radius:999px;color:#05121a;background:var(--acc);transition:background .4s;white-space:nowrap}
 :root.sun #band{color:#fff}
-#speed{font:italic 800 calc(var(--dial)*.23)/1.5 var(--disp);letter-spacing:-.02em;margin:-.14em 0 -.18em;transition:opacity .3s;white-space:nowrap;text-shadow:0 0 .14em color-mix(in srgb,var(--acc) 40%,transparent)}
+#speed{font:italic 800 calc(var(--dial)*.23)/1 var(--disp);letter-spacing:-.02em;margin:.1em 0 0;transition:opacity .3s;white-space:nowrap;text-shadow:0 0 .14em color-mix(in srgb,var(--acc) 40%,transparent)}
 :root.sun #speed{text-shadow:none}
-/* Odometer: each digit is a strip of glyphs that rolls with the speed, like a mechanical counter */
-#speed .slot{position:relative;display:inline-block;width:var(--dig,.6em);height:1.5em;overflow:visible;clip-path:inset(-.15em -.7em);   /* a tall cell and a wide clip: no face's ink can be cut on any side; only the rolling neighbours stay hidden */vertical-align:bottom;text-align:center;transition:width .5s cubic-bezier(.22,.8,.2,1)}
+/* Odometer: each digit is a stack of glyphs; the one in use shows, the next slides up through it as the speed
+   changes. Nothing here is clipped at all (no overflow, no clip-path), so no browser or typeface can cut a digit:
+   the glyphs that aren't in use are simply invisible. */
+#speed .slot{position:relative;display:inline-block;width:var(--dig,.6em);height:1em;vertical-align:bottom;text-align:center;transition:width .5s cubic-bezier(.22,.8,.2,1)}
 #speed .slot.empty{width:0}
-#speed .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
-#speed .strip span{display:block;height:1.5em;line-height:1.5em}
+#speed .strip{position:absolute;inset:0}
+#speed .strip span{position:absolute;left:0;right:0;top:0;height:1em;line-height:1em;opacity:0;will-change:transform,opacity}
 #speed .dec{font-size:.56em;color:var(--acc);margin-left:.04em;transition:color .4s}
 #speed .pt{display:inline-block;width:.3em;text-align:center}
 #speed.dashed .strip{visibility:hidden}
-#speed .dash{display:none;position:absolute;left:12%;right:12%;top:46%;height:.1em;background:var(--ink);border-radius:.05em}
+#speed .dash{display:none;position:absolute;left:12%;right:12%;top:44%;height:.1em;background:var(--ink);border-radius:.05em}
 #speed.dashed .dash{display:block}
 #speed.dashed .pt{visibility:hidden}
 #unit{font:700 calc(var(--dial)*.03)/1.2 var(--ui);color:var(--mute);margin-top:.3em;text-align:left;align-self:center;width:46%;padding-left:16%;text-transform:uppercase;letter-spacing:.3em}
@@ -1104,7 +1106,16 @@ function wakeLoop() { if (!raf) { lastFrame = 0; raf = requestAnimationFrame(fra
 const STRIPS = { sT: ['', ...'123456789'], sU: [...'0123456789', '0'], sD: ['0', '5', '0'] };
 for (const [id, g] of Object.entries(STRIPS)) $(id).querySelector('.strip').innerHTML = g.map(c => `<span>${c || '&nbsp;'}</span>`).join('');
 let shownVal = null, rollKey = '', rollA = null, rollV = 0, rollT = 0, rollRaf = 0, rollQ = 0;
-function roll(id, idx) { $(id).querySelector('.strip').style.transform = `translateY(${(-idx * 1.5).toFixed(4)}em)`; }
+// idx may be fractional while rolling: the glyph at floor(idx) slides up and fades as the next one rises into its place
+function roll(id, idx) {
+  const sp = $(id).querySelectorAll('.strip span'), n = sp.length, b = Math.floor(idx), f = idx - b, nx = b + 1;
+  for (let k = 0; k < n; k++) {
+    const el = sp[k];
+    if (k === b) { el.style.opacity = (1 - f).toFixed(3); el.style.transform = `translateY(${(-f * 0.55).toFixed(3)}em)`; }
+    else if (k === nx && f > 0.001) { el.style.opacity = f.toFixed(3); el.style.transform = `translateY(${((1 - f) * 0.55).toFixed(3)}em)`; }
+    else if (el.style.opacity !== '0') { el.style.opacity = '0'; el.style.transform = ''; }
+  }
+}
 // The strips rest on whole 0.5 steps and roll between them on a short critically damped spring (~0.4 s),
 // so a steady 46.3 reads 46.5 at rest and a change rolls over like a counter rather than popping.
 function rollFrame(now) {

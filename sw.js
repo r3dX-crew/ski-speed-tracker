@@ -2,7 +2,7 @@
 // Keeps a copy of the page and its fonts on the phone so the app opens with no signal.
 // The page itself is fetched fresh when the network answers within 2.5 s, so updates still arrive;
 // otherwise the saved copy is used. GPS never needed the network in the first place.
-const CACHE = 'skispeed-v7';
+const CACHE = 'skispeed-v8';
 
 self.addEventListener('install', () => self.skipWaiting());
 
